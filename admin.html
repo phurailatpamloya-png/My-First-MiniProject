@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Portal | Bus Ticket Booking System</title>
+  <link rel="stylesheet" href="interface.css" />
+</head>
+
+<body>
+  <!-- Admin Authentication Screen (Shown First) -->
+  <section id="adminAuthScreen" class="auth-screen" aria-label="Admin Sign In">
+    <div class="auth-shell">
+      <div class="auth-showcase auth-showcase-admin">
+        <div class="brand">
+          <div class="brand-mark auth-brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title auth-brand-title">TransitBook Admin</div>
+            <div class="brand-subtitle auth-brand-subtitle">Fleet &amp; Booking Verification Portal</div>
+          </div>
+        </div>
+
+        <div class="auth-showcase-body">
+          <h1>Manage fleet routes &amp; verify bookings.</h1>
+          <p>Dedicated administration portal to confirm or decline user ticket bookings and maintain bus schedules.</p>
+          <ul class="auth-highlights">
+            <li>Approve or decline pending passenger bookings in real time</li>
+            <li>Add new intercity bus routes, seat capacities, and fares</li>
+            <li>Remove inactive routes and inspect all PNR transactions</li>
+          </ul>
+        </div>
+
+        <div class="auth-demo-note">
+          Administrator Account: <strong>phurailatpamloya@gmail.com</strong>
+        </div>
+      </div>
+
+      <div class="auth-card">
+        <div id="adminAuthError" class="auth-error is-hidden" role="alert"></div>
+
+        <form id="adminLoginForm" class="auth-form">
+          <div class="auth-heading">
+            <h2>Administrator Sign In</h2>
+            <p>Signed in account: <strong>phurailatpamloya@gmail.com</strong></p>
+          </div>
+          <div class="field">
+            <label for="adminPassword">Admin Password</label>
+            <input type="password" id="adminPassword" placeholder="Enter your admin password" autofocus required />
+          </div>
+          <button type="submit" class="btn btn-dark auth-submit">Unlock Admin Portal</button>
+        </form>
+
+        <div class="auth-portal-switch">
+          Looking to book a bus ticket? <a href="index.html">Open Passenger Website &rarr;</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Admin Application Shell -->
+  <div id="adminAppShell" class="app-shell is-hidden">
+    <header class="navbar">
+      <div class="navbar-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">TransitBook Admin</div>
+            <div class="brand-subtitle">Route &amp; Verification Console</div>
+          </div>
+        </div>
+
+        <nav class="nav-tabs" aria-label="Admin navigation">
+          <button class="tab-btn active" data-tab="verify">Verify Bookings</button>
+          <button class="tab-btn" data-tab="routes">Manage Routes</button>
+          <button class="tab-btn" data-tab="bookings">All Bookings</button>
+        </nav>
+
+        <div class="nav-actions">
+          <span id="adminBadge" class="user-badge user-badge-admin">Admin</span>
+          <a href="index.html" class="nav-link-btn">Passenger Site</a>
+          <button class="tab-reset" id="resetDemoBtn" type="button" title="Restore initial buses and clear bookings">Reset Demo</button>
+          <button class="tab-reset" id="adminSignOutBtn" type="button">Sign Out</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="hero hero-admin">
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <h1>Fleet &amp; Booking Administration</h1>
+          <p>Verify passenger booking requests, add new bus routes, or delete existing routes from the fleet.</p>
+        </div>
+        <div class="hero-metrics">
+          <div class="metric">
+            <div class="metric-label">Fleet Routes</div>
+            <div class="metric-value" id="statBuses">0</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Pending Review</div>
+            <div class="metric-value" id="statPending">0</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Confirmed PNRs</div>
+            <div class="metric-value" id="statConfirmed">0</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <main class="container">
+      <!-- TAB 1: PENDING BOOKING VERIFICATIONS -->
+      <section id="tab-verify" class="panel active">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Pending Ticket Verifications</div>
+              <div class="card-subtitle">Confirm or decline passenger ticket requests. Declining automatically frees the seats.</div>
+            </div>
+            <span id="pendingCountPill" class="pending-count-pill">0 Pending</span>
+          </div>
+          <div id="pendingApprovalsContainer" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: MANAGE ROUTES (ADD / DELETE) -->
+      <section id="tab-routes" class="panel">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Add New Bus Route</div>
+              <div class="card-subtitle">Register a new intercity bus schedule for passengers</div>
+            </div>
+          </div>
+          <form id="addBusForm" class="form-grid">
+            <div class="field">
+              <label for="newBusId">Bus ID</label>
+              <input type="text" id="newBusId" placeholder="e.g., BUS113" required />
+            </div>
+            <div class="field">
+              <label for="newBusName">Operator / Name</label>
+              <input type="text" id="newBusName" placeholder="e.g., Deccan Travels" required />
+            </div>
+            <div class="field">
+              <label for="newBusType">Coach Type</label>
+              <select id="newBusType" required>
+                <option value="AC Sleeper">AC Sleeper</option>
+                <option value="Luxury Sleeper">Luxury Sleeper</option>
+                <option value="AC Seater">AC Seater</option>
+                <option value="Non-AC Seater">Non-AC Seater</option>
+                <option value="Volvo Multi">Volvo Multi</option>
+                <option value="Electric AC">Electric AC</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="newSource">Source City</label>
+              <input type="text" id="newSource" placeholder="e.g., Pune" required />
+            </div>
+            <div class="field">
+              <label for="newDestination">Destination City</label>
+              <input type="text" id="newDestination" placeholder="e.g., Mumbai" required />
+            </div>
+            <div class="field">
+              <label for="newDeparture">Departure Time</label>
+              <input type="time" id="newDeparture" value="21:30" required />
+            </div>
+            <div class="field">
+              <label for="newSeats">Total Seats (8-60)</label>
+              <input type="number" id="newSeats" min="8" max="60" value="24" required />
+            </div>
+            <div class="field">
+              <label for="newFare">Fare per Seat (Rs.)</label>
+              <input type="number" id="newFare" min="1" step="0.01" placeholder="e.g., 550" required />
+            </div>
+            <div>
+              <button type="submit" class="btn btn-primary" style="width:100%;">Add Bus Route</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Active Fleet Routes</div>
+              <div class="card-subtitle">Delete any route from the passenger booking catalog</div>
+            </div>
+          </div>
+          <div id="adminRoutesContainer" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: ALL BOOKINGS -->
+      <section id="tab-bookings" class="panel">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Search All Bookings</div>
+              <div class="card-subtitle">Filter passenger bookings by PNR or verification status</div>
+            </div>
+          </div>
+          <form id="adminBookingFilterForm" class="form-grid">
+            <div class="field">
+              <label for="pnrInput">Booking PNR</label>
+              <input type="text" id="pnrInput" placeholder="e.g., PNR1001" />
+            </div>
+            <div class="field">
+              <label for="statusFilter">Status</label>
+              <select id="statusFilter">
+                <option value="">All Statuses</option>
+                <option value="PENDING">Pending</option>
+                <option value="CONFIRMED">Confirmed</option>
+                <option value="DECLINED">Declined</option>
+                <option value="CANCELLED">Cancelled</option>
+              </select>
+            </div>
+            <div style="display:flex; gap:0.5rem;">
+              <button type="submit" class="btn btn-dark" style="flex:1;">Apply Filter</button>
+              <button type="button" id="clearBookingFilterBtn" class="btn btn-secondary">Reset</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">All Passenger Bookings</div>
+          </div>
+          <div id="allBookingsContainer" class="table-wrap"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Ticket Details Modal -->
+    <div id="ticketModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="ticket-modal">
+        <div class="ticket-header">
+          <div>
+            <div class="ticket-eyebrow">Booking Verification Details</div>
+            <h2 id="modalTitle" style="font-size:1.2rem; margin-top:0.15rem;">PNR1001</h2>
+          </div>
+          <span id="modalStatus" class="status-badge status-pending">PENDING</span>
+        </div>
+        <div id="modalBody" class="ticket-body"></div>
+        <div class="ticket-actions">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="window.print()">Print</button>
+          <button type="button" class="btn btn-dark btn-sm" id="closeModalBtn">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const STORAGE_KEY = "bus_ticket_booking_state_v1";
+    const ADMIN_SESSION_KEY = "bus_ticket_admin_session_v1";
+
+    const DEFAULT_ADMIN = {
+      name: "phurailatpamloya@gmail.com",
+      email: "phurailatpamloya@gmail.com",
+      password: "loya9863374953"
+    };
+
+    const DEFAULT_BUSES = [
+      { busId: "BUS101", busName: "GreenLine Express", busType: "AC Sleeper", source: "Chennai", destination: "Bengaluru", departureTime: "22:00", totalSeats: 20, farePerSeat: 850, bookedSeats: [] },
+      { busId: "BUS102", busName: "Metro Travels", busType: "AC Seater", source: "Chennai", destination: "Madurai", departureTime: "21:15", totalSeats: 24, farePerSeat: 650, bookedSeats: [] },
+      { busId: "BUS103", busName: "CityLink Rapid", busType: "Non-AC Seater", source: "Bengaluru", destination: "Mysuru", departureTime: "07:30", totalSeats: 28, farePerSeat: 320, bookedSeats: [] },
+      { busId: "BUS104", busName: "Highway King", busType: "Volvo Multi", source: "Hyderabad", destination: "Bengaluru", departureTime: "20:45", totalSeats: 20, farePerSeat: 1100, bookedSeats: [] },
+      { busId: "BUS105", busName: "Deccan Royale", busType: "Luxury Sleeper", source: "Pune", destination: "Mumbai", departureTime: "06:15", totalSeats: 24, farePerSeat: 580, bookedSeats: [] },
+      { busId: "BUS106", busName: "Southern Star", busType: "AC Sleeper", source: "Bengaluru", destination: "Kochi", departureTime: "21:30", totalSeats: 20, farePerSeat: 1050, bookedSeats: [] },
+      { busId: "BUS107", busName: "Kovai Express", busType: "Electric AC", source: "Chennai", destination: "Coimbatore", departureTime: "22:45", totalSeats: 28, farePerSeat: 780, bookedSeats: [] },
+      { busId: "BUS108", busName: "Konkan Cruiser", busType: "Volvo Multi", source: "Mumbai", destination: "Goa", departureTime: "20:00", totalSeats: 24, farePerSeat: 1250, bookedSeats: [] },
+      { busId: "BUS109", busName: "Rajputana Travels", busType: "AC Sleeper", source: "Delhi", destination: "Jaipur", departureTime: "23:10", totalSeats: 24, farePerSeat: 720, bookedSeats: [] },
+      { busId: "BUS110", busName: "Gujarat Glide", busType: "Electric AC", source: "Ahmedabad", destination: "Surat", departureTime: "08:45", totalSeats: 32, farePerSeat: 460, bookedSeats: [] },
+      { busId: "BUS111", busName: "Coastal Connect", busType: "AC Seater", source: "Hyderabad", destination: "Vijayawada", departureTime: "14:20", totalSeats: 28, farePerSeat: 540, bookedSeats: [] },
+      { busId: "BUS112", busName: "Bengaluru Dayliner", busType: "Electric AC", source: "Bengaluru", destination: "Chennai", departureTime: "09:00", totalSeats: 28, farePerSeat: 740, bookedSeats: [] }
+    ];
+
+    let state = loadState();
+    let pnrFilter = "";
+    let statusFilter = "";
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && Array.isArray(parsed.buses)) {
+            const existingIds = new Set(parsed.buses.map((b) => b.busId));
+            DEFAULT_BUSES.forEach((defBus) => {
+              if (!existingIds.has(defBus.busId)) {
+                parsed.buses.push(JSON.parse(JSON.stringify(defBus)));
+              }
+            });
+            return parsed;
+          }
+        }
+      } catch (e) {
+        // Fallback to default state
+      }
+      return {
+        buses: JSON.parse(JSON.stringify(DEFAULT_BUSES)),
+        bookings: [],
+        pnrSequence: 1001
+      };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Ignore storage write errors
+      }
+    }
+
+    function showToast(message, isError = false) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.className = "toast show" + (isError ? " error" : "");
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => toast.classList.remove("show"), 3000);
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function getBusById(busId) {
+      return state.buses.find((b) => b.busId === busId.toUpperCase());
+    }
+
+    function getAvailableSeatsCount(bus) {
+      return bus.totalSeats - bus.bookedSeats.length;
+    }
+
+    function getStatusBadgeClass(status) {
+      if (status === "CONFIRMED") return "status-confirmed";
+      if (status === "PENDING") return "status-pending";
+      return "status-cancelled";
+    }
+
+    function summarizePassengers(bk) {
+      const passengers = Array.isArray(bk.passengers) && bk.passengers.length > 0 ? bk.passengers : null;
+      const passengerSummary = passengers
+        ? (passengers.length > 1
+          ? `${passengers[0].name} (+${passengers.length - 1})`
+          : `${passengers[0].name} (${passengers[0].age})`)
+        : `${bk.passengerName} (${bk.passengerAge})`;
+      const aadhaarSummary = passengers
+        ? (passengers.length > 1
+          ? `${passengers[0].aadhaarNumber} (+${passengers.length - 1})`
+          : passengers[0].aadhaarNumber)
+        : (bk.aadhaarNumber || "—");
+      return { passengerSummary, aadhaarSummary };
+    }
+
+    function renderStats() {
+      const pendingCount = state.bookings.filter((b) => b.status === "PENDING").length;
+      const confirmedCount = state.bookings.filter((b) => b.status === "CONFIRMED").length;
+      document.getElementById("statBuses").textContent = state.buses.length;
+      document.getElementById("statPending").textContent = pendingCount;
+      document.getElementById("statConfirmed").textContent = confirmedCount;
+    }
+
+    function renderPendingApprovals() {
+      const container = document.getElementById("pendingApprovalsContainer");
+      const pill = document.getElementById("pendingCountPill");
+      const pending = state.bookings.filter((b) => b.status === "PENDING");
+      pill.textContent = `${pending.length} Pending`;
+
+      if (pending.length === 0) {
+        container.innerHTML = `<div class="empty-state">No pending ticket requests awaiting verification.</div>`;
+        return;
+      }
+
+      container.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>PNR</th>
+              <th>Passengers</th>
+              <th>Aadhaar No</th>
+              <th>Travel Date</th>
+              <th>Bus &amp; Route</th>
+              <th>Seats</th>
+              <th>Fare</th>
+              <th>Payment</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${pending
+              .slice()
+              .reverse()
+              .map((bk) => {
+                const { passengerSummary, aadhaarSummary } = summarizePassengers(bk);
+                return `
+                  <tr>
+                    <td><strong>${escapeHtml(bk.pnr)}</strong></td>
+                    <td>${escapeHtml(passengerSummary)}</td>
+                    <td>${escapeHtml(aadhaarSummary)}</td>
+                    <td>${escapeHtml(bk.travelDate || "—")}</td>
+                    <td>${escapeHtml(bk.busId)} · ${escapeHtml(bk.source)} → ${escapeHtml(bk.destination)}</td>
+                    <td>${bk.seatNumbers.join(", ")}</td>
+                    <td>Rs. ${bk.totalFare.toFixed(2)}</td>
+                    <td>${escapeHtml(bk.paymentMethod || "—")}</td>
+                    <td style="display:flex; gap:0.4rem;">
+                      <button type="button" class="btn btn-secondary btn-sm view-receipt-btn" data-pnr="${escapeHtml(bk.pnr)}">Details</button>
+                      <button type="button" class="btn btn-success btn-sm approve-booking-btn" data-pnr="${escapeHtml(bk.pnr)}">Confirm</button>
+                      <button type="button" class="btn btn-danger btn-sm decline-booking-btn" data-pnr="${escapeHtml(bk.pnr)}">Decline</button>
+                    </td>
+                  </tr>
+                `;
+              })
+              .join("")}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function renderAdminRoutes() {
+      const container = document.getElementById("adminRoutesContainer");
+      if (state.buses.length === 0) {
+        container.innerHTML = `<div class="empty-state">No bus routes configured. Add a route above.</div>`;
+        return;
+      }
+
+      container.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Bus ID</th>
+              <th>Operator</th>
+              <th>Coach Type</th>
+              <th>Route</th>
+              <th>Departure</th>
+              <th>Seats (Avail / Total)</th>
+              <th>Fare</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${state.buses
+              .map((bus) => {
+                const avail = getAvailableSeatsCount(bus);
+                return `
+                  <tr>
+                    <td><strong>${escapeHtml(bus.busId)}</strong></td>
+                    <td>${escapeHtml(bus.busName)}</td>
+                    <td>${escapeHtml(bus.busType)}</td>
+                    <td>${escapeHtml(bus.source)} → ${escapeHtml(bus.destination)}</td>
+                    <td>${escapeHtml(bus.departureTime)}</td>
+                    <td>${avail} / ${bus.totalSeats}</td>
+                    <td>Rs. ${bus.farePerSeat.toFixed(2)}</td>
+                    <td>
+                      <button type="button" class="btn btn-danger btn-sm delete-route-btn" data-bus-id="${escapeHtml(bus.busId)}">Delete Route</button>
+                    </td>
+                  </tr>
+                `;
+              })
+              .join("")}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function renderAllBookings() {
+      const container = document.getElementById("allBookingsContainer");
+      const list = state.bookings.filter((b) => {
+        const matchPnr = !pnrFilter || b.pnr.toUpperCase().includes(pnrFilter.toUpperCase());
+        const matchStatus = !statusFilter || b.status === statusFilter;
+        return matchPnr && matchStatus;
+      });
+
+      if (list.length === 0) {
+        container.innerHTML = `<div class="empty-state">No bookings match your current filter.</div>`;
+        return;
+      }
+
+      container.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>PNR</th>
+              <th>Passenger</th>
+              <th>Aadhaar No</th>
+              <th>Travel Date</th>
+              <th>Bus</th>
+              <th>Route</th>
+              <th>Seats</th>
+              <th>Total Fare</th>
+              <th>Payment</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${list
+              .slice()
+              .reverse()
+              .map((bk) => {
+                const isPending = bk.status === "PENDING";
+                const { passengerSummary, aadhaarSummary } = summarizePassengers(bk);
+                return `
+                  <tr>
+                    <td><strong>${escapeHtml(bk.pnr)}</strong></td>
+                    <td>${escapeHtml(passengerSummary)}</td>
+                    <td>${escapeHtml(aadhaarSummary)}</td>
+                    <td>${escapeHtml(bk.travelDate || "—")}</td>
+                    <td>${escapeHtml(bk.busId)} · ${escapeHtml(bk.busName)}</td>
+                    <td>${escapeHtml(bk.source)} → ${escapeHtml(bk.destination)}</td>
+                    <td>${bk.seatNumbers.join(", ")}</td>
+                    <td>Rs. ${bk.totalFare.toFixed(2)}</td>
+                    <td>${escapeHtml(bk.paymentMethod || "—")}</td>
+                    <td><span class="status-badge ${getStatusBadgeClass(bk.status)}">${bk.status}</span></td>
+                    <td style="display:flex; gap:0.4rem;">
+                      <button type="button" class="btn btn-secondary btn-sm view-receipt-btn" data-pnr="${escapeHtml(bk.pnr)}">Details</button>
+                      ${isPending
+                        ? `<button type="button" class="btn btn-success btn-sm approve-booking-btn" data-pnr="${escapeHtml(bk.pnr)}">Confirm</button>
+                           <button type="button" class="btn btn-danger btn-sm decline-booking-btn" data-pnr="${escapeHtml(bk.pnr)}">Decline</button>`
+                        : ""}
+                    </td>
+                  </tr>
+                `;
+              })
+              .join("")}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function verifyBooking(pnr, approve) {
+      const booking = state.bookings.find((b) => b.pnr === pnr);
+      if (!booking || booking.status !== "PENDING") return;
+
+      if (approve) {
+        booking.status = "CONFIRMED";
+        showToast(`Booking ${pnr} confirmed.`);
+      } else {
+        const bus = getBusById(booking.busId);
+        if (bus) {
+          bus.bookedSeats = bus.bookedSeats.filter((s) => !booking.seatNumbers.includes(s));
+        }
+        booking.status = "DECLINED";
+        showToast(`Booking ${pnr} declined and seats released.`, true);
+      }
+
+      saveState();
+      renderAll();
+    }
+
+    function deleteBusRoute(busId) {
+      const bus = getBusById(busId);
+      if (!bus) return;
+      state.buses = state.buses.filter((b) => b.busId !== bus.busId);
+      saveState();
+      renderAll();
+      showToast(`Route ${bus.busId} (${bus.source} → ${bus.destination}) deleted.`);
+    }
+
+    function openTicketModal(pnr) {
+      const bk = state.bookings.find((b) => b.pnr === pnr);
+      if (!bk) return;
+
+      document.getElementById("modalTitle").textContent = bk.pnr;
+      const statusEl = document.getElementById("modalStatus");
+      statusEl.textContent = bk.status;
+      statusEl.className = "status-badge " + getStatusBadgeClass(bk.status);
+
+      const passengers = Array.isArray(bk.passengers) && bk.passengers.length > 0
+        ? bk.passengers
+        : [{ seatNo: bk.seatNumbers[0] || "-", name: bk.passengerName, age: bk.passengerAge, aadhaarNumber: bk.aadhaarNumber || "—" }];
+
+      const passengerListHtml = passengers
+        .map((p) => `
+          <div class="ticket-passenger-item">
+            <div><strong>${escapeHtml(p.name)}</strong> (Age ${p.age})</div>
+            <div class="ticket-passenger-meta">Seat ${String(p.seatNo).padStart(2, "0")} · ${escapeHtml(p.aadhaarNumber)}</div>
+          </div>
+        `)
+        .join("");
+
+      document.getElementById("modalBody").innerHTML = `
+        <div class="ticket-row"><span>Booked At</span><span>${escapeHtml(bk.bookedAt)}</span></div>
+        <div class="ticket-row"><span>Travel Date</span><span>${escapeHtml(bk.travelDate || "—")}</span></div>
+        <div class="ticket-passengers">
+          <div class="ticket-passengers-label">Passengers (${passengers.length})</div>
+          ${passengerListHtml}
+        </div>
+        <div class="ticket-row"><span>Contact</span><span>${escapeHtml(bk.contactNumber)}</span></div>
+        <div class="ticket-row"><span>Bus</span><span>${escapeHtml(bk.busId)} - ${escapeHtml(bk.busName)} (${escapeHtml(bk.busType)})</span></div>
+        <div class="ticket-row"><span>Route</span><span>${escapeHtml(bk.source)} → ${escapeHtml(bk.destination)}</span></div>
+        <div class="ticket-row"><span>Departure</span><span>${escapeHtml(bk.departureTime)}</span></div>
+        <div class="ticket-row"><span>Seat(s)</span><span>${bk.seatNumbers.join(", ")}</span></div>
+        <div class="ticket-row"><span>Payment</span><span>${escapeHtml(bk.paymentMethod || "—")} (${escapeHtml(bk.paymentStatus || "CONFIRMED")})</span></div>
+        <div class="ticket-row"><span>Txn Reference</span><span>${escapeHtml(bk.transactionId || "—")}</span></div>
+        <div class="ticket-row" style="border-bottom:none; padding-top:0.75rem; font-size:1rem;">
+          <span>Total Fare</span><span style="color:var(--brand); font-size:1.1rem;">Rs. ${bk.totalFare.toFixed(2)}</span>
+        </div>
+      `;
+      document.getElementById("ticketModal").classList.add("open");
+    }
+
+    function renderAll() {
+      renderStats();
+      renderPendingApprovals();
+      renderAdminRoutes();
+      renderAllBookings();
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.tab === tabName);
+      });
+      document.querySelectorAll(".panel").forEach((p) => {
+        p.classList.toggle("active", p.id === "tab-" + tabName);
+      });
+    }
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    // Add Route
+    document.getElementById("addBusForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const busId = document.getElementById("newBusId").value.trim().toUpperCase();
+      if (!busId) return;
+      if (getBusById(busId)) {
+        showToast(`Bus ID ${busId} already exists.`, true);
+        return;
+      }
+
+      const newBus = {
+        busId,
+        busName: document.getElementById("newBusName").value.trim(),
+        busType: document.getElementById("newBusType").value,
+        source: document.getElementById("newSource").value.trim(),
+        destination: document.getElementById("newDestination").value.trim(),
+        departureTime: document.getElementById("newDeparture").value,
+        totalSeats: parseInt(document.getElementById("newSeats").value, 10),
+        farePerSeat: parseFloat(document.getElementById("newFare").value),
+        bookedSeats: []
+      };
+
+      state.buses.push(newBus);
+      saveState();
+      renderAll();
+      document.getElementById("addBusForm").reset();
+      document.getElementById("newDeparture").value = "21:30";
+      document.getElementById("newSeats").value = "24";
+      showToast(`Bus route ${busId} added successfully.`);
+    });
+
+    // Booking filter
+    document.getElementById("adminBookingFilterForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      pnrFilter = document.getElementById("pnrInput").value.trim();
+      statusFilter = document.getElementById("statusFilter").value;
+      renderAllBookings();
+    });
+
+    document.getElementById("clearBookingFilterBtn").addEventListener("click", () => {
+      document.getElementById("adminBookingFilterForm").reset();
+      pnrFilter = "";
+      statusFilter = "";
+      renderAllBookings();
+    });
+
+    // Event delegation
+    function handleBookingActionClick(e) {
+      const receiptBtn = e.target.closest(".view-receipt-btn");
+      if (receiptBtn) {
+        openTicketModal(receiptBtn.dataset.pnr);
+        return;
+      }
+      const approveBtn = e.target.closest(".approve-booking-btn");
+      if (approveBtn) {
+        verifyBooking(approveBtn.dataset.pnr, true);
+        return;
+      }
+      const declineBtn = e.target.closest(".decline-booking-btn");
+      if (declineBtn) {
+        verifyBooking(declineBtn.dataset.pnr, false);
+      }
+    }
+
+    document.getElementById("pendingApprovalsContainer").addEventListener("click", handleBookingActionClick);
+    document.getElementById("allBookingsContainer").addEventListener("click", handleBookingActionClick);
+
+    document.getElementById("adminRoutesContainer").addEventListener("click", (e) => {
+      const deleteBtn = e.target.closest(".delete-route-btn");
+      if (deleteBtn) {
+        deleteBusRoute(deleteBtn.dataset.busId);
+      }
+    });
+
+    // Modal & Reset Demo
+    document.getElementById("closeModalBtn").addEventListener("click", () => {
+      document.getElementById("ticketModal").classList.remove("open");
+    });
+
+    document.getElementById("ticketModal").addEventListener("click", (e) => {
+      if (e.target === e.currentTarget) {
+        e.currentTarget.classList.remove("open");
+      }
+    });
+
+    document.getElementById("resetDemoBtn").addEventListener("click", () => {
+      state = {
+        buses: JSON.parse(JSON.stringify(DEFAULT_BUSES)),
+        bookings: [],
+        pnrSequence: 1001
+      };
+      pnrFilter = "";
+      statusFilter = "";
+      saveState();
+      renderAll();
+      showToast("Demo fleet and bookings reset.");
+    });
+
+    // Admin Authentication
+    function getAdminSession() {
+      try {
+        const raw = sessionStorage.getItem(ADMIN_SESSION_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function setAdminSession(admin) {
+      try {
+        if (admin) {
+          sessionStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(admin));
+        } else {
+          sessionStorage.removeItem(ADMIN_SESSION_KEY);
+        }
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+
+    function showAuthError(msg) {
+      const el = document.getElementById("adminAuthError");
+      if (!msg) {
+        el.textContent = "";
+        el.classList.add("is-hidden");
+        return;
+      }
+      el.textContent = msg;
+      el.classList.remove("is-hidden");
+    }
+
+    function enterAdminApp(admin) {
+      document.getElementById("adminAuthScreen").classList.add("is-hidden");
+      document.getElementById("adminAppShell").classList.remove("is-hidden");
+      document.getElementById("adminBadge").textContent = admin.email || "Admin";
+      renderAll();
+    }
+
+    function exitAdminApp() {
+      setAdminSession(null);
+      document.getElementById("adminAppShell").classList.add("is-hidden");
+      document.getElementById("adminAuthScreen").classList.remove("is-hidden");
+      document.getElementById("adminLoginForm").reset();
+      document.getElementById("ticketModal").classList.remove("open");
+      showAuthError("");
+    }
+
+    document.getElementById("adminLoginForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const password = document.getElementById("adminPassword").value;
+      if (password !== DEFAULT_ADMIN.password) {
+        showAuthError("Incorrect admin password. Please try again.");
+        return;
+      }
+      const admin = { name: DEFAULT_ADMIN.name, email: DEFAULT_ADMIN.email };
+      setAdminSession(admin);
+      showAuthError("");
+      enterAdminApp(admin);
+      showToast("Signed in to Admin Portal.");
+    });
+
+    document.getElementById("adminSignOutBtn").addEventListener("click", () => {
+      exitAdminApp();
+      showToast("Signed out of Admin Portal.");
+    });
+
+    // Live sync when passenger website updates bookings in another tab
+    window.addEventListener("storage", (e) => {
+      if (e.key === STORAGE_KEY) {
+        state = loadState();
+        renderAll();
+      }
+    });
+
+    const activeAdmin = getAdminSession();
+    if (activeAdmin) {
+      enterAdminApp(activeAdmin);
+    } else {
+      renderAll();
+    }
+  </script>
+</body>
+
+</html>

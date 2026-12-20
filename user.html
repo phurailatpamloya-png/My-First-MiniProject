@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bus Ticket Booking System | Transportation</title>
+  <link rel="stylesheet" href="interface.css" />
+</head>
+
+<body>
+  <!-- Authentication Screen (Shown First) -->
+  <section id="authScreen" class="auth-screen" aria-label="Sign In">
+    <div class="auth-shell">
+      <div class="auth-showcase">
+        <div class="brand">
+          <div class="brand-mark auth-brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M8 6v6"></path>
+              <path d="M15 6v6"></path>
+              <path d="M2 12h19.6"></path>
+              <path
+                d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3">
+              </path>
+              <circle cx="7" cy="18" r="2"></circle>
+              <path d="M9 18h5"></path>
+              <circle cx="16" cy="18" r="2"></circle>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title auth-brand-title">TransitBook</div>
+            <div class="brand-subtitle auth-brand-subtitle">Bus Ticket Booking System</div>
+          </div>
+        </div>
+
+        <div class="auth-showcase-body">
+          <h1>Your intercity bus travel, simplified.</h1>
+          <p>Sign in to search live bus routes, select seats on an interactive coach map, and manage your PNR tickets.
+          </p>
+          <ul class="auth-highlights">
+            <li>Real-time 2 + 2 seat selection &amp; fare breakdown</li>
+            <li>Instant PNR generation with printable e-tickets</li>
+            <li>One-click ticket lookup and seat cancellation</li>
+          </ul>
+        </div>
+
+        <div class="auth-demo-note">
+          Passenger Demo: <strong>demo@transitbook.com</strong> / <strong>1234</strong>
+        </div>
+      </div>
+
+      <div class="auth-card">
+        <div class="auth-tabs" role="tablist" aria-label="Authentication mode">
+          <button type="button" class="auth-tab active" data-auth-mode="signin" role="tab" aria-selected="true">Sign
+            In</button>
+          <button type="button" class="auth-tab" data-auth-mode="signup" role="tab" aria-selected="false">Create
+            Account</button>
+        </div>
+
+        <div id="authError" class="auth-error is-hidden" role="alert"></div>
+
+        <form id="signInForm" class="auth-form">
+          <div class="auth-heading">
+            <h2>Welcome back</h2>
+            <p>Enter your account details to continue booking.</p>
+          </div>
+          <div class="field">
+            <label for="loginEmail">Email Address</label>
+            <input type="email" id="loginEmail" placeholder="you@example.com" required />
+          </div>
+          <div class="field">
+            <label for="loginPassword">Password</label>
+            <input type="password" id="loginPassword" placeholder="Enter your password" required />
+          </div>
+          <button type="submit" class="btn btn-primary auth-submit">Sign In</button>
+
+          <div class="auth-divider"><span>or</span></div>
+
+          <button type="button" id="demoLoginBtn" class="btn btn-secondary auth-submit">Continue as Demo
+            Passenger</button>
+        </form>
+
+        <form id="signUpForm" class="auth-form is-hidden">
+          <div class="auth-heading">
+            <h2>Create your account</h2>
+            <p>Register once to book tickets and manage your trips.</p>
+          </div>
+          <div class="field">
+            <label for="regName">Full Name</label>
+            <input type="text" id="regName" placeholder="e.g., Aarav Sharma" required />
+          </div>
+          <div class="field">
+            <label for="regEmail">Email Address</label>
+            <input type="email" id="regEmail" placeholder="you@example.com" required />
+          </div>
+          <div class="field">
+            <label for="regPhone">Phone Number</label>
+            <input type="tel" id="regPhone" placeholder="e.g., 9876543210" required />
+          </div>
+          <div class="field">
+            <label for="regPassword">Password (min 4 characters)</label>
+            <input type="password" id="regPassword" minlength="4" placeholder="Create a password" required />
+          </div>
+          <button type="submit" class="btn btn-primary auth-submit">Create Account &amp; Sign In</button>
+        </form>
+
+        <div class="auth-portal-switch">
+          Are you an administrator? <a href="admin.html">Open Admin Website &rarr;</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Application (Shown After Sign In) -->
+  <div id="appShell" class="app-shell is-hidden">
+    <header class="navbar">
+      <div class="navbar-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M8 6v6"></path>
+              <path d="M15 6v6"></path>
+              <path d="M2 12h19.6"></path>
+              <path
+                d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3">
+              </path>
+              <circle cx="7" cy="18" r="2"></circle>
+              <path d="M9 18h5"></path>
+              <circle cx="16" cy="18" r="2"></circle>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">TransitBook</div>
+            <div class="brand-subtitle">Bus Ticket Booking System</div>
+          </div>
+        </div>
+
+        <nav class="nav-tabs" aria-label="Primary">
+          <button class="tab-btn active" data-tab="search">Search &amp; Book</button>
+          <button class="tab-btn" data-tab="bookings">My Bookings</button>
+        </nav>
+
+        <div class="nav-actions">
+          <span id="userBadge" class="user-badge"></span>
+          <a href="admin.html" class="nav-link-btn">Admin Site</a>
+          <button class="tab-reset" id="signOutBtn" type="button">Sign Out</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="hero" id="heroBanner">
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <h1 id="heroTitle">Book your intercity bus journey</h1>
+          <p id="heroSubtitle">Compare routes, pick your preferred seats on the live coach map, and get instant PNR
+            tickets.</p>
+        </div>
+        <div class="hero-metrics">
+          <div class="metric">
+            <div class="metric-label">Routes</div>
+            <div class="metric-value" id="statBuses">0</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Open Seats</div>
+            <div class="metric-value" id="statSeats">0</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Pending Review</div>
+            <div class="metric-value" id="statPending">0</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Confirmed PNRs</div>
+            <div class="metric-value" id="statBookings">0</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <main class="container">
+      <!-- TAB 1: SEARCH & BOOK -->
+      <section id="tab-search" class="panel active">
+        <div class="card">
+          <form id="searchForm" class="form-grid">
+            <div class="field">
+              <label for="searchSource">From</label>
+              <input type="text" id="searchSource" placeholder="Source city (e.g., Chennai)" />
+            </div>
+            <div class="field">
+              <label for="searchDestination">To</label>
+              <input type="text" id="searchDestination" placeholder="Destination city (e.g., Bengaluru)" />
+            </div>
+            <div class="field">
+              <label for="searchTravelDate">Date of Travel</label>
+              <input type="date" id="searchTravelDate" />
+            </div>
+            <div class="field">
+              <label for="searchType">Coach Type</label>
+              <select id="searchType">
+                <option value="">All Coach Types</option>
+                <option value="AC Sleeper">AC Sleeper</option>
+                <option value="Luxury Sleeper">Luxury Sleeper</option>
+                <option value="AC Seater">AC Seater</option>
+                <option value="Non-AC Seater">Non-AC Seater</option>
+                <option value="Volvo Multi">Volvo Multi</option>
+                <option value="Electric AC">Electric AC</option>
+              </select>
+            </div>
+            <div style="display:flex; gap:0.5rem;">
+              <button type="submit" class="btn btn-dark" style="flex:1;">Search Buses</button>
+              <button type="button" id="clearSearchBtn" class="btn btn-secondary">Reset</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="section-bar">
+          <h2>Available Coaches</h2>
+        </div>
+
+        <div id="busList" class="bus-grid"></div>
+
+        <!-- Seat Selection & Passenger Form -->
+        <div id="bookingWorkspace" class="card workspace-card" style="display:none;">
+          <div class="card-header">
+            <div>
+              <div class="card-title" id="selectedBusHeading">Select Seats</div>
+              <div class="card-subtitle">Click available seats on the coach layout to reserve them</div>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="closeWorkspaceBtn">Close</button>
+          </div>
+
+          <div class="booking-workspace">
+            <div class="coach-wrapper">
+              <div class="bus-shell">
+                <div class="driver-row">
+                  <span>DOOR</span>
+                  <span>DRIVER</span>
+                </div>
+                <div id="seatGrid" class="seat-rows"></div>
+              </div>
+              <div class="legend">
+                <span class="legend-item"><span class="legend-dot" style="background:#ffffff;"></span> Available</span>
+                <span class="legend-item"><span class="legend-dot"
+                    style="background:#2563eb; border-color:#2563eb;"></span> Selected</span>
+                <span class="legend-item"><span class="legend-dot"
+                    style="background:#f1f5f9; border-color:#e2e8f0;"></span> Booked</span>
+              </div>
+            </div>
+
+            <div>
+              <div class="summary-strip">
+                <div>
+                  <div class="summary-label">Selected Seat(s)</div>
+                  <div class="summary-value" id="selectedSeatsText">None</div>
+                </div>
+                <div style="text-align:right;">
+                  <div class="summary-label">Total Fare</div>
+                  <div class="summary-total" id="totalFareText">Rs. 0.00</div>
+                </div>
+              </div>
+
+              <form id="bookingForm" class="form-grid" style="grid-template-columns:1fr;">
+                <div class="form-grid" style="grid-template-columns:1fr 1fr;">
+                  <div class="field">
+                    <label for="travelDate">Date of Travel</label>
+                    <input type="date" id="travelDate" required />
+                  </div>
+                  <div class="field">
+                    <label for="passengerPhone">Booking Contact Phone</label>
+                    <input type="tel" id="passengerPhone" placeholder="e.g., 9876543210" required />
+                  </div>
+                </div>
+
+                <div id="passengerListContainer" class="passenger-list">
+                  <div class="passenger-empty">Select one or more seats on the coach map to enter passenger details.
+                  </div>
+                </div>
+
+                <div class="payment-box">
+                  <div class="payment-box-title">Payment Option</div>
+                  <div class="payment-options" id="paymentOptions">
+                    <label class="payment-option active">
+                      <input type="radio" name="paymentMethod" value="UPI" checked />
+                      <span>UPI</span>
+                    </label>
+                    <label class="payment-option">
+                      <input type="radio" name="paymentMethod" value="Card" />
+                      <span>Credit / Debit Card</span>
+                    </label>
+                    <label class="payment-option">
+                      <input type="radio" name="paymentMethod" value="Net Banking" />
+                      <span>Net Banking</span>
+                    </label>
+                    <label class="payment-option">
+                      <input type="radio" name="paymentMethod" value="Pay at Boarding" />
+                      <span>Pay at Boarding</span>
+                    </label>
+                  </div>
+
+                  <div id="payFieldsUPI" class="payment-fields">
+                    <div class="field">
+                      <label for="upiId">UPI ID</label>
+                      <input type="text" id="upiId" placeholder="e.g., passenger@okaxis" />
+                    </div>
+                  </div>
+
+                  <div id="payFieldsCard" class="payment-fields is-hidden">
+                    <div class="field">
+                      <label for="cardNumber">Card Number</label>
+                      <input type="text" id="cardNumber" inputmode="numeric" maxlength="19"
+                        placeholder="1234 5678 9012 3456" />
+                    </div>
+                    <div class="pay-card-row">
+                      <div class="field">
+                        <label for="cardExpiry">Expiry (MM/YY)</label>
+                        <input type="text" id="cardExpiry" inputmode="numeric" maxlength="5" placeholder="08/29" />
+                      </div>
+                      <div class="field">
+                        <label for="cardCvv">CVV</label>
+                        <input type="password" id="cardCvv" inputmode="numeric" maxlength="4" placeholder="123" />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div id="payFieldsNetBanking" class="payment-fields is-hidden">
+                    <div class="field">
+                      <label for="bankName">Select Bank</label>
+                      <select id="bankName">
+                        <option value="State Bank of India">State Bank of India</option>
+                        <option value="HDFC Bank">HDFC Bank</option>
+                        <option value="ICICI Bank">ICICI Bank</option>
+                        <option value="Axis Bank">Axis Bank</option>
+                        <option value="Kotak Mahindra Bank">Kotak Mahindra Bank</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div id="payFieldsCash" class="payment-fields is-hidden">
+                    <div class="payment-note">
+                      Seats will be reserved now. Pay the total fare in cash to the bus conductor before departure.
+                    </div>
+                  </div>
+                </div>
+
+                <button type="submit" id="confirmBookingBtn" class="btn btn-primary"
+                  style="margin-top:0.25rem; width:100%;">Pay &amp; Submit for Verification</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: BOOKINGS / PNR -->
+      <section id="tab-bookings" class="panel">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Lookup Ticket by PNR</div>
+              <div class="card-subtitle">View e-ticket receipts or cancel confirmed bookings</div>
+            </div>
+          </div>
+          <form id="pnrLookupForm" class="form-grid pnr-form-grid">
+            <div class="field">
+              <label for="pnrInput">Booking PNR</label>
+              <input type="text" id="pnrInput" placeholder="e.g., PNR1001" />
+            </div>
+            <button type="submit" class="btn btn-dark">Find Ticket</button>
+            <button type="button" id="showAllBookingsBtn" class="btn btn-secondary">Show All</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Booking History</div>
+          </div>
+          <div id="bookingsContainer" class="table-wrap"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Ticket Receipt Modal -->
+    <div id="ticketModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="ticket-modal">
+        <div class="ticket-header">
+          <div>
+            <div class="ticket-eyebrow">E-Ticket Receipt</div>
+            <h2 id="modalTitle" style="font-size:1.2rem; margin-top:0.15rem;">PNR1001</h2>
+          </div>
+          <span id="modalStatus" class="status-badge status-confirmed">CONFIRMED</span>
+        </div>
+        <div id="modalBody" class="ticket-body"></div>
+        <div class="ticket-actions">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="window.print()">Print Ticket</button>
+          <button type="button" class="btn btn-dark btn-sm" id="closeModalBtn">Done</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const STORAGE_KEY = "bus_ticket_booking_state_v1";
+    const USERS_KEY = "bus_ticket_users_v1";
+    const SESSION_KEY = "bus_ticket_session_v1";
+
+    const DEFAULT_USER = {
+      name: "Demo Passenger",
+      email: "demo@transitbook.com",
+      phone: "9876543210",
+      password: "1234",
+      role: "user"
+    };
+
+    const DEFAULT_BUSES = [
+      {
+        busId: "BUS101",
+        busName: "GreenLine Express",
+        busType: "AC Sleeper",
+        source: "Chennai",
+        destination: "Bengaluru",
+        departureTime: "22:00",
+        totalSeats: 20,
+        farePerSeat: 850,
+        bookedSeats: []
+      },
+      {
+        busId: "BUS102",
+        busName: "Metro Travels",
+        busType: "AC Seater",
+        source: "Chennai",
+        destination: "Madurai",
+        departureTime: "21:15",
+        totalSeats: 24,
+        farePerSeat: 650,
+        bookedSeats: []
+      },
+      {
+        busId: "BUS103",
+        busName: "CityLink Rapid",
+        busType: "Non-AC Seater",
+        source: "Bengaluru",
+        destination: "Mysuru",
+        departureTime: "07:30",
+        totalSeats: 28,
+        farePerSeat: 320,
+        bookedSeats: []
+      },
+      {
+        busId: "BUS104",
+        busName: "Highway King",
+        busType: "Volvo Multi",
+        source: "Hyderabad",
+        destination: "Bengaluru",
+        departureTime: "20:45",
+        totalSeats: 20,
+        farePerSeat: 1100,
+        bookedSeats: []
+      },
+      {
+        busId: "BUS105",
+        busName: "Deccan Royale",
+        busType: "Luxury Sleeper",
+        source: "Pune",
+        destination: "Mumbai",
+        departureTime: "06:15",
+        totalSeats: 24,
+        farePerSeat: 580,
+        bookedSeats: []
+      },
+      {
+        busId: "BUS106",
+        busName: "Southern Star",
+        busType: "AC Sleeper",
+        source: "Bengaluru",
+        destination: "Kochi",
+        departureTime: "21:30",
+        totalSeats: 20,
+        farePerSeat: 1050,
+        bookedSeats: []
+      },
+      {
+        busId: "BUS107",
+        busName: "Kovai Express",
+        busType: "Electric AC",
+        source: "Chennai",
+        destination: "Coimbatore",
+        departureTime: "22:45",
+        totalSeats: 28,
+        farePerSeat: 780,
+        bookedSeats: []
+      },
+      {
+        busId: "BUS108",
+        busName: "Konkan Cruiser",
+        busType: "Volvo Multi",
+        source: "Mumbai",
+        destination: "Goa",
+        departureTime: "20:00",
+        totalSeats: 24,
+        farePerSeat: 1250,
+        bookedSeats: []
+      },
+      {
+        busId: "BUS109",
+        busName: "Rajputana Travels",
+        busType: "AC Sleeper",
+        source: "Delhi",
+        destination: "Jaipur",
+        departureTime: "23:10",
+        totalSeats: 24,
+        farePerSeat: 720,
+        bookedSeats: []
+      },
+      {
+        busId: "BUS110",
+        busName: "Gujarat Glide",
+        busType: "Electric AC",
+        source: "Ahmedabad",
+        destination: "Surat",
+        departureTime: "08:45",
+        totalSeats: 32,
+        farePerSeat: 460,
+        bookedSeats: []
+      },
+      {
+        busId: "BUS111",
+        busName: "Coastal Connect",
+        busType: "AC Seater",
+        source: "Hyderabad",
+        destination: "Vijayawada",
+        departureTime: "14:20",
+        totalSeats: 28,
+        farePerSeat: 540,
+        bookedSeats: []
+      },
+      {
+        busId: "BUS112",
+        busName: "Bengaluru Dayliner",
+        busType: "Electric AC",
+        source: "Bengaluru",
+        destination: "Chennai",
+        departureTime: "09:00",
+        totalSeats: 28,
+        farePerSeat: 740,
+        bookedSeats: []
+      }
+    ];
+
+    let state = loadState();
+    let activeBusId = null;
+    let selectedSeats = [];
+    let passengerDrafts = {};
+    let currentFilter = { source: "", destination: "", type: "" };
+    let pnrFilter = "";
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && Array.isArray(parsed.buses)) {
+            const existingIds = new Set(parsed.buses.map((b) => b.busId));
+            DEFAULT_BUSES.forEach((defBus) => {
+              if (!existingIds.has(defBus.busId)) {
+                parsed.buses.push(JSON.parse(JSON.stringify(defBus)));
+              }
+            });
+            return parsed;
+          }
+        }
+      } catch (e) {
+        // Fallback to default state if storage is unavailable
+      }
+      return {
+        buses: JSON.parse(JSON.stringify(DEFAULT_BUSES)),
+        bookings: [],
+        pnrSequence: 1001
+      };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Ignore storage write errors
+      }
+    }
+
+    function showToast(message, isError = false) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.className = "toast show" + (isError ? " error" : "");
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => {
+        toast.classList.remove("show");
+      }, 3000);
+    }
+
+    function getBusById(busId) {
+      return state.buses.find((b) => b.busId === busId.toUpperCase());
+    }
+
+    function getAvailableSeatsCount(bus) {
+      return bus.totalSeats - bus.bookedSeats.length;
+    }
+
+    function renderStats() {
+      const totalAvailableSeats = state.buses.reduce((sum, b) => sum + getAvailableSeatsCount(b), 0);
+      const pendingCount = state.bookings.filter((bk) => bk.status === "PENDING").length;
+      const confirmedCount = state.bookings.filter((bk) => bk.status === "CONFIRMED").length;
+      document.getElementById("statBuses").textContent = state.buses.length;
+      document.getElementById("statSeats").textContent = totalAvailableSeats;
+      document.getElementById("statPending").textContent = pendingCount;
+      document.getElementById("statBookings").textContent = confirmedCount;
+    }
+
+    function getStatusBadgeClass(status) {
+      if (status === "CONFIRMED") return "status-confirmed";
+      if (status === "PENDING") return "status-pending";
+      return "status-cancelled";
+    }
+
+    function renderBuses() {
+      const container = document.getElementById("busList");
+      const src = currentFilter.source.trim().toLowerCase();
+      const dst = currentFilter.destination.trim().toLowerCase();
+      const typ = currentFilter.type;
+
+      const filtered = state.buses.filter((bus) => {
+        const matchSrc = !src || bus.source.toLowerCase().includes(src);
+        const matchDst = !dst || bus.destination.toLowerCase().includes(dst);
+        const matchTyp = !typ || bus.busType === typ;
+        return matchSrc && matchDst && matchTyp;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="card empty-state">No buses match your search criteria. Try clearing filters.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered
+        .map((bus) => {
+          const available = getAvailableSeatsCount(bus);
+          const seatClass = available === 0 ? "full" : available <= 5 ? "low" : "";
+          const seatText = available === 0 ? "Sold Out" : `${available} of ${bus.totalSeats} seats left`;
+          return `
+            <article class="bus-card">
+              <div>
+                <div class="bus-meta">
+                  <span class="bus-id-badge">${escapeHtml(bus.busId)}</span>
+                  <span class="bus-type-tag">${escapeHtml(bus.busType)}</span>
+                </div>
+                <div class="bus-name">${escapeHtml(bus.busName)}</div>
+              </div>
+              <div class="route-box">
+                <div class="route-point">
+                  <div class="city">${escapeHtml(bus.source)}</div>
+                  <div class="time-sub">Dep ${escapeHtml(bus.departureTime)}</div>
+                </div>
+                <div class="route-line">Direct</div>
+                <div class="route-point end">
+                  <div class="city">${escapeHtml(bus.destination)}</div>
+                  <div class="time-sub">Arrival</div>
+                </div>
+              </div>
+              <div class="fare-box">
+                <div class="fare-amount">Rs. ${bus.farePerSeat.toFixed(2)}</div>
+                <span class="seats-pill ${seatClass}">${seatText}</span>
+              </div>
+              <div>
+                <button
+                  type="button"
+                  class="btn btn-primary book-bus-btn"
+                  data-bus-id="${escapeHtml(bus.busId)}"
+                  ${available === 0 ? "disabled" : ""}
+                >
+                  ${available === 0 ? "Sold Out" : "Select Seats"}
+                </button>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    function getTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatAadhaarDigits(digits) {
+      const clean = String(digits || "").replace(/\D/g, "").slice(0, 12);
+      return clean.replace(/(\d{4})(?=\d)/g, "$1 ");
+    }
+
+    function openBookingWorkspace(busId) {
+      const bus = getBusById(busId);
+      if (!bus) return;
+      activeBusId = busId;
+      selectedSeats = [];
+      passengerDrafts = {};
+      document.getElementById("selectedBusHeading").textContent =
+        `${bus.busId} · ${bus.busName} (${bus.source} → ${bus.destination} at ${bus.departureTime})`;
+      document.getElementById("bookingWorkspace").style.display = "block";
+      const searchDate = document.getElementById("searchTravelDate").value;
+      const travelDateInput = document.getElementById("travelDate");
+      travelDateInput.min = getTodayISO();
+      travelDateInput.value = searchDate || getTodayISO();
+      const sessionUser = getSessionUser();
+      if (sessionUser) {
+        const phoneField = document.getElementById("passengerPhone");
+        if (!phoneField.value) phoneField.value = sessionUser.phone || "";
+      }
+      renderSeatGrid();
+      renderPassengerFields();
+      updateBookingSummary();
+      document.getElementById("bookingWorkspace").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function capturePassengerDrafts() {
+      document.querySelectorAll(".passenger-card").forEach((card) => {
+        const seatNo = Number(card.dataset.seat);
+        if (!seatNo) return;
+        passengerDrafts[seatNo] = {
+          name: card.querySelector(".p-name").value,
+          age: card.querySelector(".p-age").value,
+          aadhaar: card.querySelector(".p-aadhaar").value
+        };
+      });
+    }
+
+    function renderPassengerFields() {
+      const container = document.getElementById("passengerListContainer");
+      if (selectedSeats.length === 0) {
+        container.innerHTML =
+          `<div class="passenger-empty">Select one or more seats on the coach map to enter passenger details.</div>`;
+        return;
+      }
+
+      const sessionUser = getSessionUser();
+      container.innerHTML = selectedSeats
+        .map((seatNo, idx) => {
+          const draft = passengerDrafts[seatNo] || {};
+          const defaultName = idx === 0 && !draft.name && sessionUser ? (sessionUser.name || "") : (draft.name || "");
+          return `
+            <div class="passenger-card" data-seat="${seatNo}">
+              <div class="passenger-card-header">
+                <span>Passenger ${idx + 1}</span>
+                <span class="passenger-seat-tag">Seat ${String(seatNo).padStart(2, "0")}</span>
+              </div>
+              <div class="passenger-card-grid">
+                <div class="field">
+                  <label for="pName_${seatNo}">Full Name</label>
+                  <input type="text" id="pName_${seatNo}" class="p-name" placeholder="Enter full name"
+                    value="${escapeHtml(defaultName)}" required />
+                </div>
+                <div class="field">
+                  <label for="pAge_${seatNo}">Age</label>
+                  <input type="number" id="pAge_${seatNo}" class="p-age" min="1" max="120" placeholder="Age"
+                    value="${escapeHtml(draft.age || "")}" required />
+                </div>
+              </div>
+              <div class="field">
+                <label for="pAadhaar_${seatNo}">Aadhaar Number (12 Digits)</label>
+                <input type="text" id="pAadhaar_${seatNo}" class="p-aadhaar" inputmode="numeric" maxlength="14"
+                  placeholder="e.g., 1234 5678 9012" value="${escapeHtml(draft.aadhaar || "")}" required />
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function renderSeatGrid() {
+      const bus = getBusById(activeBusId);
+      if (!bus) return;
+      const grid = document.getElementById("seatGrid");
+      grid.innerHTML = "";
+
+      for (let seatNo = 1; seatNo <= bus.totalSeats; seatNo++) {
+        const isBooked = bus.bookedSeats.includes(seatNo);
+        const isSelected = selectedSeats.includes(seatNo);
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "seat-btn" + (isBooked ? " booked" : isSelected ? " selected" : "");
+        btn.textContent = String(seatNo).padStart(2, "0");
+        btn.disabled = isBooked;
+        btn.title = isBooked ? `Seat ${seatNo} (Booked)` : `Seat ${seatNo}`;
+        btn.addEventListener("click", () => toggleSeat(seatNo));
+        grid.appendChild(btn);
+
+        if (seatNo % 4 === 2 && seatNo < bus.totalSeats) {
+          const aisle = document.createElement("div");
+          aisle.className = "aisle-spacer";
+          grid.appendChild(aisle);
+        }
+      }
+    }
+
+    function toggleSeat(seatNo) {
+      capturePassengerDrafts();
+      const idx = selectedSeats.indexOf(seatNo);
+      if (idx >= 0) {
+        selectedSeats.splice(idx, 1);
+      } else {
+        selectedSeats.push(seatNo);
+        selectedSeats.sort((a, b) => a - b);
+      }
+      renderSeatGrid();
+      renderPassengerFields();
+      updateBookingSummary();
+    }
+
+    function updateBookingSummary() {
+      const bus = getBusById(activeBusId);
+      if (!bus) return;
+      document.getElementById("selectedSeatsText").textContent =
+        selectedSeats.length > 0 ? selectedSeats.join(", ") : "None";
+      const total = selectedSeats.length * bus.farePerSeat;
+      document.getElementById("totalFareText").textContent = `Rs. ${total.toFixed(2)}`;
+    }
+
+    function renderBookings() {
+      const container = document.getElementById("bookingsContainer");
+      const list = pnrFilter
+        ? state.bookings.filter((b) => b.pnr.toUpperCase().includes(pnrFilter.toUpperCase()))
+        : state.bookings;
+
+      if (list.length === 0) {
+        container.innerHTML = `<div class="empty-state">${pnrFilter ? `No bookings found matching "${escapeHtml(pnrFilter)}".` : "No bookings have been made yet."
+          }</div>`;
+        return;
+      }
+
+      container.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>PNR</th>
+              <th>Passenger</th>
+              <th>Aadhaar No</th>
+              <th>Travel Date</th>
+              <th>Bus</th>
+              <th>Route</th>
+              <th>Seats</th>
+              <th>Total Fare</th>
+              <th>Payment</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${list
+          .slice()
+          .reverse()
+          .map((bk) => {
+            const canCancel = bk.status === "CONFIRMED" || bk.status === "PENDING";
+            const passengers = Array.isArray(bk.passengers) && bk.passengers.length > 0 ? bk.passengers : null;
+            const passengerSummary = passengers
+              ? (passengers.length > 1
+                ? `${passengers[0].name} (+${passengers.length - 1})`
+                : `${passengers[0].name} (${passengers[0].age})`)
+              : `${bk.passengerName} (${bk.passengerAge})`;
+            const aadhaarSummary = passengers
+              ? (passengers.length > 1
+                ? `${passengers[0].aadhaarNumber} (+${passengers.length - 1})`
+                : passengers[0].aadhaarNumber)
+              : (bk.aadhaarNumber || "—");
+            return `
+                  <tr>
+                    <td><strong>${escapeHtml(bk.pnr)}</strong></td>
+                    <td>${escapeHtml(passengerSummary)}</td>
+                    <td>${escapeHtml(aadhaarSummary)}</td>
+                    <td>${escapeHtml(bk.travelDate || "—")}</td>
+                    <td>${escapeHtml(bk.busId)} · ${escapeHtml(bk.busName)}</td>
+                    <td>${escapeHtml(bk.source)} → ${escapeHtml(bk.destination)}</td>
+                    <td>${bk.seatNumbers.join(", ")}</td>
+                    <td>Rs. ${bk.totalFare.toFixed(2)}</td>
+                    <td>${escapeHtml(bk.paymentMethod || "—")}</td>
+                    <td>
+                      <span class="status-badge ${getStatusBadgeClass(bk.status)}">
+                        ${bk.status}
+                      </span>
+                    </td>
+                    <td style="display:flex; gap:0.4rem;">
+                      <button type="button" class="btn btn-secondary btn-sm view-receipt-btn" data-pnr="${escapeHtml(bk.pnr)}">Receipt</button>
+                      ${canCancel
+                ? `<button type="button" class="btn btn-danger btn-sm cancel-booking-btn" data-pnr="${escapeHtml(bk.pnr)}">Cancel</button>`
+                : ""
+              }
+                    </td>
+                  </tr>
+                `;
+          })
+          .join("")}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function cancelBooking(pnr) {
+      const booking = state.bookings.find((b) => b.pnr === pnr);
+      if (!booking || booking.status === "CANCELLED" || booking.status === "DECLINED") return;
+
+      const bus = getBusById(booking.busId);
+      if (bus) {
+        bus.bookedSeats = bus.bookedSeats.filter((s) => !booking.seatNumbers.includes(s));
+      }
+      booking.status = "CANCELLED";
+      saveState();
+      renderAll();
+
+      if (activeBusId === booking.busId) {
+        renderSeatGrid();
+      }
+      showToast(`Booking ${pnr} cancelled. Refund: Rs. ${booking.totalFare.toFixed(2)}`);
+    }
+
+    function openTicketModal(pnr) {
+      const bk = state.bookings.find((b) => b.pnr === pnr);
+      if (!bk) return;
+
+      document.getElementById("modalTitle").textContent = bk.pnr;
+      const statusEl = document.getElementById("modalStatus");
+      statusEl.textContent = bk.status;
+      statusEl.className = "status-badge " + getStatusBadgeClass(bk.status);
+
+      const passengers = Array.isArray(bk.passengers) && bk.passengers.length > 0
+        ? bk.passengers
+        : [{ seatNo: bk.seatNumbers[0] || "-", name: bk.passengerName, age: bk.passengerAge, aadhaarNumber: bk.aadhaarNumber || "—" }];
+
+      const passengerListHtml = passengers
+        .map((p) => `
+          <div class="ticket-passenger-item">
+            <div>
+              <strong>${escapeHtml(p.name)}</strong> (Age ${p.age})
+            </div>
+            <div class="ticket-passenger-meta">
+              Seat ${String(p.seatNo).padStart(2, "0")} · ${escapeHtml(p.aadhaarNumber)}
+            </div>
+          </div>
+        `)
+        .join("");
+
+      document.getElementById("modalBody").innerHTML = `
+        <div class="ticket-row"><span>Booked At</span><span>${escapeHtml(bk.bookedAt)}</span></div>
+        <div class="ticket-row"><span>Travel Date</span><span>${escapeHtml(bk.travelDate || "—")}</span></div>
+        <div class="ticket-passengers">
+          <div class="ticket-passengers-label">Passengers (${passengers.length})</div>
+          ${passengerListHtml}
+        </div>
+        <div class="ticket-row"><span>Contact</span><span>${escapeHtml(bk.contactNumber)}</span></div>
+        <div class="ticket-row"><span>Bus</span><span>${escapeHtml(bk.busId)} - ${escapeHtml(bk.busName)} (${escapeHtml(bk.busType)})</span></div>
+        <div class="ticket-row"><span>Route</span><span>${escapeHtml(bk.source)} → ${escapeHtml(bk.destination)}</span></div>
+        <div class="ticket-row"><span>Departure</span><span>${escapeHtml(bk.departureTime)}</span></div>
+        <div class="ticket-row"><span>Seat(s)</span><span>${bk.seatNumbers.join(", ")}</span></div>
+        <div class="ticket-row"><span>Payment</span><span>${escapeHtml(bk.paymentMethod || "—")} (${escapeHtml(bk.paymentStatus || "CONFIRMED")})</span></div>
+        <div class="ticket-row"><span>Txn Reference</span><span>${escapeHtml(bk.transactionId || "—")}</span></div>
+        <div class="ticket-row" style="border-bottom:none; padding-top:0.75rem; font-size:1rem;">
+          <span>Total Fare</span><span style="color:var(--brand); font-size:1.1rem;">Rs. ${bk.totalFare.toFixed(2)}</span>
+        </div>
+      `;
+      document.getElementById("ticketModal").classList.add("open");
+    }
+
+    function renderAll() {
+      renderStats();
+      renderBuses();
+      renderBookings();
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.tab === tabName);
+      });
+      document.querySelectorAll(".panel").forEach((p) => {
+        p.classList.toggle("active", p.id === "tab-" + tabName);
+      });
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    // Tab switching
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        switchTab(btn.dataset.tab);
+      });
+    });
+
+    // Search form
+    document.getElementById("searchForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      currentFilter = {
+        source: document.getElementById("searchSource").value,
+        destination: document.getElementById("searchDestination").value,
+        type: document.getElementById("searchType").value
+      };
+      renderBuses();
+    });
+
+    document.getElementById("clearSearchBtn").addEventListener("click", () => {
+      document.getElementById("searchForm").reset();
+      document.getElementById("searchTravelDate").value = getTodayISO();
+      currentFilter = { source: "", destination: "", type: "" };
+      renderBuses();
+    });
+
+    document.getElementById("passengerListContainer").addEventListener("input", (e) => {
+      if (e.target.classList.contains("p-aadhaar")) {
+        e.target.value = formatAadhaarDigits(e.target.value);
+      }
+      capturePassengerDrafts();
+    });
+
+    document.getElementById("cardNumber").addEventListener("input", (e) => {
+      const clean = e.target.value.replace(/\D/g, "").slice(0, 16);
+      e.target.value = clean.replace(/(\d{4})(?=\d)/g, "$1 ");
+    });
+
+    document.getElementById("cardExpiry").addEventListener("input", (e) => {
+      const clean = e.target.value.replace(/\D/g, "").slice(0, 4);
+      e.target.value = clean.length > 2 ? `${clean.slice(0, 2)}/${clean.slice(2)}` : clean;
+    });
+
+    function updatePaymentPanels(method) {
+      document.querySelectorAll(".payment-option").forEach((opt) => {
+        const input = opt.querySelector("input");
+        opt.classList.toggle("active", input.value === method);
+      });
+      document.getElementById("payFieldsUPI").classList.toggle("is-hidden", method !== "UPI");
+      document.getElementById("payFieldsCard").classList.toggle("is-hidden", method !== "Card");
+      document.getElementById("payFieldsNetBanking").classList.toggle("is-hidden", method !== "Net Banking");
+      document.getElementById("payFieldsCash").classList.toggle("is-hidden", method !== "Pay at Boarding");
+      document.getElementById("confirmBookingBtn").textContent =
+        method === "Pay at Boarding" ? "Submit Booking (Pay at Boarding)" : "Pay & Submit for Verification";
+    }
+
+    document.getElementById("paymentOptions").addEventListener("change", (e) => {
+      if (e.target.name === "paymentMethod") {
+        updatePaymentPanels(e.target.value);
+      }
+    });
+
+    document.getElementById("closeWorkspaceBtn").addEventListener("click", () => {
+      document.getElementById("bookingWorkspace").style.display = "none";
+      activeBusId = null;
+      selectedSeats = [];
+      passengerDrafts = {};
+    });
+
+    // Booking submission
+    document.getElementById("bookingForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const bus = getBusById(activeBusId);
+      if (!bus) return;
+
+      if (selectedSeats.length === 0) {
+        showToast("Please select at least one seat before booking.", true);
+        return;
+      }
+
+      const travelDate = document.getElementById("travelDate").value;
+      const contactNumber = document.getElementById("passengerPhone").value.trim();
+      const selectedPayEl = document.querySelector('input[name="paymentMethod"]:checked');
+      const paymentMethod = selectedPayEl ? selectedPayEl.value : "UPI";
+
+      if (!travelDate) {
+        showToast("Please select your date of travel.", true);
+        return;
+      }
+
+      if (!contactNumber) {
+        showToast("Please enter a contact phone number.", true);
+        return;
+      }
+
+      const passengers = [];
+      for (let i = 0; i < selectedSeats.length; i++) {
+        const seatNo = selectedSeats[i];
+        const card = document.querySelector(`.passenger-card[data-seat="${seatNo}"]`);
+        const name = card ? card.querySelector(".p-name").value.trim() : "";
+        const age = card ? parseInt(card.querySelector(".p-age").value, 10) : NaN;
+        const rawAadhaar = card ? card.querySelector(".p-aadhaar").value.replace(/\D/g, "") : "";
+
+        if (!name || isNaN(age) || age < 1 || age > 120) {
+          showToast(`Please enter valid name and age for Seat ${String(seatNo).padStart(2, "0")}.`, true);
+          return;
+        }
+        if (!/^\d{12}$/.test(rawAadhaar)) {
+          showToast(`Please enter a valid 12-digit Aadhaar number for Seat ${String(seatNo).padStart(2, "0")}.`, true);
+          return;
+        }
+
+        passengers.push({
+          seatNo,
+          name,
+          age,
+          aadhaarNumber: formatAadhaarDigits(rawAadhaar)
+        });
+      }
+
+      let paymentDetail = paymentMethod;
+      let paymentStatus = "PAID";
+
+      if (paymentMethod === "UPI") {
+        const upiId = document.getElementById("upiId").value.trim();
+        if (!upiId || !upiId.includes("@")) {
+          showToast("Please enter a valid UPI ID (e.g., name@upi).", true);
+          return;
+        }
+        paymentDetail = `UPI (${upiId})`;
+      } else if (paymentMethod === "Card") {
+        const cardDigits = document.getElementById("cardNumber").value.replace(/\D/g, "");
+        const expiry = document.getElementById("cardExpiry").value.trim();
+        const cvv = document.getElementById("cardCvv").value.trim();
+        if (!/^\d{16}$/.test(cardDigits)) {
+          showToast("Please enter a valid 16-digit card number.", true);
+          return;
+        }
+        if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(expiry)) {
+          showToast("Please enter card expiry in MM/YY format.", true);
+          return;
+        }
+        if (!/^\d{3,4}$/.test(cvv)) {
+          showToast("Please enter a valid 3 or 4 digit CVV.", true);
+          return;
+        }
+        paymentDetail = `Card •••• ${cardDigits.slice(-4)}`;
+      } else if (paymentMethod === "Net Banking") {
+        const bankName = document.getElementById("bankName").value;
+        paymentDetail = `Net Banking (${bankName})`;
+      } else {
+        paymentStatus = "PAY AT BOARDING";
+      }
+
+      bus.bookedSeats.push(...selectedSeats);
+      bus.bookedSeats.sort((a, b) => a - b);
+
+      const pnr = "PNR" + state.pnrSequence++;
+      const transactionId =
+        paymentMethod === "Pay at Boarding"
+          ? "DUE-AT-BOARDING"
+          : "TXN" + Date.now().toString().slice(-8);
+      const totalFare = bus.farePerSeat * selectedSeats.length;
+      const booking = {
+        pnr,
+        busId: bus.busId,
+        busName: bus.busName,
+        busType: bus.busType,
+        source: bus.source,
+        destination: bus.destination,
+        departureTime: bus.departureTime,
+        travelDate,
+        passengerName: passengers[0].name,
+        passengerAge: passengers[0].age,
+        contactNumber,
+        aadhaarNumber: passengers[0].aadhaarNumber,
+        passengers,
+        seatNumbers: [...selectedSeats],
+        totalFare,
+        paymentMethod: paymentDetail,
+        paymentStatus,
+        transactionId,
+        bookedAt: new Date().toLocaleString(),
+        status: "PENDING"
+      };
+
+      state.bookings.push(booking);
+      saveState();
+
+      document.getElementById("bookingForm").reset();
+      updatePaymentPanels("UPI");
+      document.getElementById("bookingWorkspace").style.display = "none";
+      activeBusId = null;
+      selectedSeats = [];
+      passengerDrafts = {};
+      renderAll();
+      openTicketModal(pnr);
+      showToast(`Booking ${pnr} submitted! Waiting for Admin confirmation.`);
+    });
+
+    // PNR Lookup
+    document.getElementById("pnrLookupForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      pnrFilter = document.getElementById("pnrInput").value.trim();
+      renderBookings();
+    });
+
+    document.getElementById("showAllBookingsBtn").addEventListener("click", () => {
+      document.getElementById("pnrInput").value = "";
+      pnrFilter = "";
+      renderBookings();
+    });
+
+    // Modal controls
+    document.getElementById("closeModalBtn").addEventListener("click", () => {
+      document.getElementById("ticketModal").classList.remove("open");
+    });
+
+    document.getElementById("ticketModal").addEventListener("click", (e) => {
+      if (e.target === e.currentTarget) {
+        e.currentTarget.classList.remove("open");
+      }
+    });
+
+    // Event delegation for dynamic bus & booking action buttons
+    document.getElementById("busList").addEventListener("click", (e) => {
+      const btn = e.target.closest(".book-bus-btn");
+      if (btn && !btn.disabled) {
+        openBookingWorkspace(btn.dataset.busId);
+      }
+    });
+
+    document.getElementById("bookingsContainer").addEventListener("click", (e) => {
+      const receiptBtn = e.target.closest(".view-receipt-btn");
+      if (receiptBtn) {
+        openTicketModal(receiptBtn.dataset.pnr);
+        return;
+      }
+      const cancelBtn = e.target.closest(".cancel-booking-btn");
+      if (cancelBtn) {
+        cancelBooking(cancelBtn.dataset.pnr);
+      }
+    });
+
+    // Authentication logic
+    function loadUsers() {
+      try {
+        const raw = localStorage.getItem(USERS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {
+        // Fallback to default user
+      }
+      return [DEFAULT_USER];
+    }
+
+    function saveUsers(users) {
+      try {
+        localStorage.setItem(USERS_KEY, JSON.stringify(users));
+      } catch (e) {
+        // Ignore storage write errors
+      }
+    }
+
+    function getSessionUser() {
+      try {
+        const raw = sessionStorage.getItem(SESSION_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function setSessionUser(user) {
+      try {
+        if (user) {
+          sessionStorage.setItem(SESSION_KEY, JSON.stringify(user));
+        } else {
+          sessionStorage.removeItem(SESSION_KEY);
+        }
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+
+    function showAuthError(msg) {
+      const el = document.getElementById("authError");
+      if (!msg) {
+        el.textContent = "";
+        el.classList.add("is-hidden");
+        return;
+      }
+      el.textContent = msg;
+      el.classList.remove("is-hidden");
+    }
+
+    function enterApp(user) {
+      document.getElementById("authScreen").classList.add("is-hidden");
+      document.getElementById("appShell").classList.remove("is-hidden");
+      document.getElementById("userBadge").textContent = user.name || user.email;
+      switchTab("search");
+      renderAll();
+    }
+
+    function exitApp() {
+      setSessionUser(null);
+      document.getElementById("appShell").classList.add("is-hidden");
+      document.getElementById("authScreen").classList.remove("is-hidden");
+      document.getElementById("signInForm").reset();
+      document.getElementById("signUpForm").reset();
+      document.getElementById("bookingWorkspace").style.display = "none";
+      document.getElementById("ticketModal").classList.remove("open");
+      showAuthError("");
+    }
+
+    document.querySelectorAll(".auth-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        const mode = tab.dataset.authMode;
+        document.querySelectorAll(".auth-tab").forEach((t) => {
+          const active = t === tab;
+          t.classList.toggle("active", active);
+          t.setAttribute("aria-selected", String(active));
+        });
+        document.getElementById("signInForm").classList.toggle("is-hidden", mode !== "signin");
+        document.getElementById("signUpForm").classList.toggle("is-hidden", mode !== "signup");
+        showAuthError("");
+      });
+    });
+
+    document.getElementById("signInForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+      const password = document.getElementById("loginPassword").value;
+      const users = loadUsers();
+      const matched = users.find((u) => u.email.toLowerCase() === email && u.password === password);
+      if (!matched) {
+        showAuthError("Invalid email or password. Try demo@transitbook.com / 1234 or create an account.");
+        return;
+      }
+      const sessionUser = { name: matched.name, email: matched.email, phone: matched.phone, role: "user" };
+      setSessionUser(sessionUser);
+      showAuthError("");
+      enterApp(sessionUser);
+      showToast(`Signed in as ${sessionUser.name}`);
+    });
+
+    document.getElementById("signUpForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("regName").value.trim();
+      const email = document.getElementById("regEmail").value.trim().toLowerCase();
+      const phone = document.getElementById("regPhone").value.trim();
+      const password = document.getElementById("regPassword").value;
+
+      if (!name || !email || !phone || password.length < 4) {
+        showAuthError("Please fill all fields (password must be at least 4 characters).");
+        return;
+      }
+
+      const users = loadUsers();
+      if (users.some((u) => u.email.toLowerCase() === email)) {
+        showAuthError("An account with this email already exists. Please sign in.");
+        return;
+      }
+
+      const newUser = { name, email, phone, password, role: "user" };
+      users.push(newUser);
+      saveUsers(users);
+      const sessionUser = { name, email, phone, role: "user" };
+      setSessionUser(sessionUser);
+      showAuthError("");
+      enterApp(sessionUser);
+      showToast(`Welcome, ${name}! Your account is ready.`);
+    });
+
+    document.getElementById("demoLoginBtn").addEventListener("click", () => {
+      const sessionUser = {
+        name: DEFAULT_USER.name,
+        email: DEFAULT_USER.email,
+        phone: DEFAULT_USER.phone,
+        role: "user"
+      };
+      setSessionUser(sessionUser);
+      showAuthError("");
+      enterApp(sessionUser);
+      showToast("Signed in with Demo Passenger account.");
+    });
+
+    // Live sync when admin verifies tickets or modifies routes in admin.html
+    window.addEventListener("storage", (e) => {
+      if (e.key === STORAGE_KEY) {
+        state = loadState();
+        renderAll();
+        if (activeBusId) {
+          if (getBusById(activeBusId)) {
+            renderSeatGrid();
+          } else {
+            document.getElementById("bookingWorkspace").style.display = "none";
+            activeBusId = null;
+            selectedSeats = [];
+          }
+        }
+      }
+    });
+
+    document.getElementById("signOutBtn").addEventListener("click", () => {
+      exitApp();
+      showToast("Signed out.");
+    });
+
+    const searchDateEl = document.getElementById("searchTravelDate");
+    searchDateEl.min = getTodayISO();
+    searchDateEl.value = getTodayISO();
+
+    const activeSession = getSessionUser();
+    if (activeSession) {
+      enterApp(activeSession);
+    } else {
+      renderAll();
+    }
+  </script>
+</body>
+
+</html>
